@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Project Info | WIDS{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:1.25rem;">
+  <h1>A Signature-Based Wireless Intrusion Detection System Framework for Multi-Channel Man-in-the-Middle Attacks Against Protected Wi-Fi Networks</h1>
+  <p style="color:var(--muted);margin-top:0.5rem;">
+    College mini-project combining standalone <strong>signature-based rules</strong> and a <strong>Random Forest classifier</strong> across six modular stages, storing results in <strong>MySQL</strong> (with automatic SQLite fallback) and visualizing alerts via <strong>Flask, Matplotlib, and Seaborn</strong>.
+  </p>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Six-Module Architecture</h2>
+    <ol style="padding-left:1.2rem;color:var(--text);font-size:0.92rem;">
+      <li style="margin-bottom:0.45rem;"><strong>Data Collection &amp; Traffic Capture</strong> (<code>src/data_collection.py</code>): Loads labelled CSVs, parses offline 802.11 PCAPs via Scapy, and generates safe multi-channel test fixtures.</li>
+      <li style="margin-bottom:0.45rem;"><strong>Traffic Preprocessing</strong> (<code>src/preprocessing.py</code>): Cleans packet records, computes sliding-window counts, and prevents train/test leakage via <code>ColumnTransformer</code>.</li>
+      <li style="margin-bottom:0.45rem;"><strong>Node Categorization</strong> (<code>src/node_categorization.py</code>): Categorizes MACs into Access Point (AP), Client, and Suspected/Rogue using configurable rules.</li>
+      <li style="margin-bottom:0.45rem;"><strong>Machine Learning Engine</strong> (<code>src/ml_engine.py</code>): Trains and evaluates a Random Forest classifier (Normal vs Suspicious).</li>
+      <li style="margin-bottom:0.45rem;"><strong>Detection &amp; Classification</strong> (<code>src/signature_detector.py</code> + <code>src/detection_classifier.py</code>): Runs signature rules and Random Forest separately, then fuses verdicts.</li>
+      <li style="margin-bottom:0.45rem;"><strong>Incident Response &amp; Monitoring Dashboard</strong> (<code>dashboard/app.py</code> + <code>src/database.py</code>): Persists alerts/nodes/metrics and renders multi-channel charts.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Multi-Channel &amp; Hardware Limitations</h2>
+    <ul style="padding-left:1.2rem;color:var(--muted);font-size:0.9rem;">
+      <li style="margin-bottom:0.5rem;">A single Wi-Fi radio tunes to one channel at a time; multi-channel visibility requires channel hopping, multiple radios, or offline multi-channel PCAPs.</li>
+      <li style="margin-bottom:0.5rem;">Standard Windows 11 built-in Wi-Fi drivers typically do not expose raw 802.11 monitor mode without specialized adapters/drivers and Npcap.</li>
+      <li style="margin-bottom:0.5rem;">This academic prototype uses authorized offline PCAPs and safe reproducible synthetic traffic rather than live network interception.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Configured Signature Rules</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Signature ID</th><th>Name</th><th>Category</th><th>Severity</th><th>Description</th></tr></thead>
+      <tbody>
+        {% for sig_id, sig in signature_catalog.items() %}
+        <tr>
+          <td><code>{{ sig_id }}</code></td>
+          <td>{{ sig.name }}</td>
+          <td>{{ sig.category }}</td>
+          <td><span class="badge badge-{{ sig.severity|lower }}">{{ sig.severity }}</span></td>
+          <td>{{ sig.description }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

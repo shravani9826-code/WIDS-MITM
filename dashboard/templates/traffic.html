@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Traffic Monitoring | WIDS{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:1.25rem;">
+  <h2>Channel-Wise Packet Summary</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Channel</th><th>Total Packets</th><th>Normal</th><th>Suspicious</th></tr>
+      </thead>
+      <tbody>
+        {% for ch in channel_stats %}
+        <tr>
+          <td>Channel {{ ch.channel }}</td>
+          <td>{{ ch.total_packets }}</td>
+          <td class="text-normal">{{ ch.normal_packets }}</td>
+          <td class="text-danger">{{ ch.suspicious_packets }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" style="color:var(--muted);">No records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Processed Wireless Traffic Records (Latest 250)</h2>
+  <div class="filter-bar">
+    <input id="trafficSearch" type="text" placeholder="Filter by MAC, SSID, subtype, channel..." style="min-width:260px;" />
+    <select id="trafficClassFilter">
+      <option value="">All Classifications</option>
+      <option value="Normal">Normal</option>
+      <option value="Suspicious">Suspicious</option>
+    </select>
+  </div>
+  <div class="table-wrap">
+    <table id="trafficTable">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Source MAC</th>
+          <th>BSSID</th>
+          <th>SSID</th>
+          <th>Subtype</th>
+          <th>Ch</th>
+          <th>RSSI (dBm)</th>
+          <th>Classification</th>
+          <th>Method</th>
+          <th>RF Prob</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td>{{ r.packet_timestamp }}</td>
+          <td><code>{{ r.source_mac }}</code></td>
+          <td><code>{{ r.bssid }}</code></td>
+          <td>{{ r.ssid or "-" }}</td>
+          <td>{{ r.frame_subtype }}</td>
+          <td>{{ r.channel }}</td>
+          <td>{{ r.signal_dbm if r.signal_dbm is not none else "N/A" }}</td>
+          <td>
+            <span class="badge badge-{{ r.final_classification|lower }}">{{ r.final_classification }}</span>
+          </td>
+          <td>{{ r.detection_method }}</td>
+          <td>{{ "%.2f"|format(r.ml_probability or 0) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" style="color:var(--muted);">No traffic records stored yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

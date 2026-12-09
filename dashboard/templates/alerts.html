@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Security Alerts | WIDS{% endblock %}
+
+{% block content %}
+<div class="disclaimer">
+  <strong>Interpretation Note:</strong> Alerts identify <em>suspicious indicators</em> (such as deauthentication bursts, Evil Twin SSID conflicts, channel switching, or elevated ML anomaly probability). Heuristic or single-feature indicators do not automatically prove a confirmed MITM compromise without operator verification.
+</div>
+
+<div class="card">
+  <h2>Detection Alerts (Latest 250)</h2>
+  <div class="filter-bar">
+    <input id="alertSearch" type="text" placeholder="Search MAC, signature, category, description..." style="min-width:280px;" />
+    <select id="alertSeverityFilter">
+      <option value="">All Severities</option>
+      <option value="Critical">Critical</option>
+      <option value="High">High</option>
+      <option value="Medium">Medium</option>
+    </select>
+  </div>
+  <div class="table-wrap">
+    <table id="alertsTable">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Ch</th>
+          <th>Source MAC</th>
+          <th>BSSID</th>
+          <th>Method</th>
+          <th>Signature Triggered</th>
+          <th>Category</th>
+          <th>Severity</th>
+          <th>Confidence</th>
+          <th>Status</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in alerts %}
+        <tr>
+          <td>{{ a.alert_timestamp }}</td>
+          <td>{{ a.channel }}</td>
+          <td><code>{{ a.source_mac }}</code></td>
+          <td><code>{{ a.bssid }}</code></td>
+          <td>{{ a.detection_method }}</td>
+          <td><code>{{ a.signature_triggered or "-" }}</code></td>
+          <td>{{ a.activity_category }}</td>
+          <td><span class="badge badge-{{ a.severity|lower }}">{{ a.severity }}</span></td>
+          <td>{{ "%.1f%%"|format((a.confidence or 0) * 100) }}</td>
+          <td>{{ a.status }}</td>
+          <td>{{ a.description }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="11" style="color:var(--muted);">No alerts recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

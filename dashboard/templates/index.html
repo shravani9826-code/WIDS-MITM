@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | WIDS Multi-Channel MITM{% endblock %}
+
+{% block content %}
+<div class="grid-cards">
+  <div class="card">
+    <div class="stat-label">Total Packets Processed</div>
+    <div class="stat-value text-accent">{{ summary.total_packets }}</div>
+  </div>
+  <div class="card">
+    <div class="stat-label">Normal Traffic</div>
+    <div class="stat-value text-normal">{{ summary.normal_packets }}</div>
+  </div>
+  <div class="card">
+    <div class="stat-label">Suspicious Traffic</div>
+    <div class="stat-value text-danger">{{ summary.suspicious_packets }}</div>
+  </div>
+  <div class="card">
+    <div class="stat-label">Generated Alerts</div>
+    <div class="stat-value text-warning">{{ summary.total_alerts }}</div>
+  </div>
+  <div class="card">
+    <div class="stat-label">Observed / Rogue Nodes</div>
+    <div class="stat-value">{{ summary.total_nodes }} <span style="font-size:1rem;color:#f87171;">({{ summary.rogue_nodes }} suspect)</span></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Multi-Channel Traffic Distribution</h2>
+    {% if charts_available.channel_traffic %}
+      <img class="chart-img" src="{{ url_for('static', filename='charts/channel_traffic.png') }}?v={{ cache_bust }}" alt="Channel Traffic Chart" />
+    {% else %}
+      <p style="color:var(--muted);">Run the demo pipeline to generate channel traffic visualization.</p>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h2>Detected Suspicious Activity Categories</h2>
+    {% if charts_available.activity_categories %}
+      <img class="chart-img" src="{{ url_for('static', filename='charts/activity_categories.png') }}?v={{ cache_bust }}" alt="Activity Categories Chart" />
+    {% else %}
+      <p style="color:var(--muted);">Run the demo pipeline to generate category visualization.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Channel-Wise Traffic Statistics</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Channel</th>
+            <th>Total</th>
+            <th>Normal</th>
+            <th>Suspicious</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ch in channel_stats %}
+          <tr>
+            <td>Channel {{ ch.channel }}</td>
+            <td>{{ ch.total_packets }}</td>
+            <td class="text-normal">{{ ch.normal_packets }}</td>
+            <td class="text-danger">{{ ch.suspicious_packets }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="color:var(--muted);">No traffic records stored yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Random Forest Summary</h2>
+    {% if evaluation %}
+      <p style="color:var(--muted);margin-bottom:0.75rem;">
+        Dataset: <code>{{ evaluation.dataset_source }}</code>
+        {% if evaluation.is_synthetic %}<span class="badge badge-medium">Synthetic Data</span>{% endif %}
+      </p>
+      <table>
+        <tbody>
+          <tr><th>Accuracy</th><td>{{ "%.2f%%"|format(evaluation.accuracy * 100) }}</td></tr>
+          <tr><th>Precision</th><td>{{ "%.2f%%"|format(evaluation.precision_score * 100) }}</td></tr>
+          <tr><th>Recall</th><td>{{ "%.2f%%"|format(evaluation.recall_score * 100) }}</td></tr>
+          <tr><th>F1-Score</th><td>{{ "%.2f%%"|format(evaluation.f1_score * 100) }}</td></tr>
+        </tbody>
+      </table>
+      <p style="color:var(--muted);font-size:0.82rem;margin-top:0.75rem;">{{ evaluation.notes }}</p>
+    {% else %}
+      <p style="color:var(--muted);">No model evaluation metrics recorded yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Recent Security Alerts</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Channel</th>
+          <th>Source MAC</th>
+          <th>Method</th>
+          <th>Signature</th>
+          <th>Category</th>
+          <th>Confidence</th>
+          <th>Severity</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in recent_alerts %}
+        <tr>
+          <td>{{ a.alert_timestamp }}</td>
+          <td>Ch {{ a.channel }}</td>
+          <td><code>{{ a.source_mac }}</code></td>
+          <td>{{ a.detection_method }}</td>
+          <td><code>{{ a.signature_triggered or "-" }}</code></td>
+          <td>{{ a.activity_category }}</td>
+          <td>{{ "%.1f%%"|format((a.confidence or 0) * 100) }}</td>
+          <td><span class="badge badge-{{ a.severity|lower }}">{{ a.severity }}</span></td>
+          <td>{{ a.status }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" style="color:var(--muted);">No security alerts generated yet. Click "Run Safe CSV Demo" or "Run Safe PCAP Demo" above.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Wireless Nodes | WIDS{% endblock %}
+
+{% block content %}
+<div class="disclaimer">
+  <strong>Node Categorization Policy:</strong> Unknown MAC addresses are <em>not</em> automatically labeled malicious. Nodes are marked <code>Suspected/Rogue</code> only when observable anomaly indicators (SSID spoofing, unexpected AP channel, deauth/ARP bursts, or abnormal beacon intervals) are present.
+</div>
+
+<div class="card" style="margin-bottom:1.25rem;">
+  <h2>Observed Wireless Nodes</h2>
+  <div class="filter-bar">
+    <input id="nodeSearch" type="text" placeholder="Search MAC, SSID, reason..." style="min-width:260px;" />
+    <select id="nodeCategoryFilter">
+      <option value="">All Categories</option>
+      <option value="Access Point">Access Point (AP)</option>
+      <option value="Client">Client</option>
+      <option value="Suspected/Rogue">Suspected/Rogue</option>
+    </select>
+  </div>
+  <div class="table-wrap">
+    <table id="nodesTable">
+      <thead>
+        <tr>
+          <th>MAC Address</th>
+          <th>Category</th>
+          <th>SSID</th>
+          <th>Channels Seen</th>
+          <th>Packets</th>
+          <th>Avg RSSI</th>
+          <th>Categorization Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for n in nodes %}
+        <tr>
+          <td><code>{{ n.mac_address }}</code></td>
+          <td>
+            {% if n.node_category == 'Suspected/Rogue' %}
+              <span class="badge badge-suspicious">{{ n.node_category }}</span>
+            {% elif n.node_category == 'Access Point (AP)' %}
+              <span class="badge badge-info">{{ n.node_category }}</span>
+            {% else %}
+              <span class="badge badge-normal">{{ n.node_category }}</span>
+            {% endif %}
+          </td>
+          <td>{{ n.ssid or "-" }}</td>
+          <td>{{ n.channels_seen }}</td>
+          <td>{{ n.packet_count }}</td>
+          <td>{{ n.avg_signal_dbm if n.avg_signal_dbm is not none else "N/A" }}</td>
+          <td>{{ n.reason }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="color:var(--muted);">No nodes categorized yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Authorized AP Baseline</h2>
+    <table>
+      <thead><tr><th>BSSID</th><th>SSID</th><th>Expected Channel</th><th>Security</th></tr></thead>
+      <tbody>
+        {% for bssid, info in authorized_aps.items() %}
+        <tr>
+          <td><code>{{ bssid }}</code></td>
+          <td>{{ info.ssid }}</td>
+          <td>Ch {{ info.expected_channel }}</td>
+          <td>{{ info.security }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Categorization Limitations</h2>
+    <ul style="padding-left:1.2rem;color:var(--muted);font-size:0.9rem;">
+      {% for item in limitations %}
+      <li style="margin-bottom:0.45rem;">{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

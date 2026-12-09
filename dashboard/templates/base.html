@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}WIDS Multi-Channel MITM Dashboard{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <span>WIDS-MITM Monitor</span>
+      <span class="badge badge-info">DB: {{ summary.active_backend|upper }}</span>
+    </div>
+    <nav class="nav-links">
+      <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Dashboard</a>
+      <a href="{{ url_for('traffic') }}" class="{% if request.endpoint == 'traffic' %}active{% endif %}">Traffic</a>
+      <a href="{{ url_for('alerts') }}" class="{% if request.endpoint == 'alerts' %}active{% endif %}">Alerts</a>
+      <a href="{{ url_for('nodes') }}" class="{% if request.endpoint == 'nodes' %}active{% endif %}">Nodes</a>
+      <a href="{{ url_for('model_performance') }}" class="{% if request.endpoint == 'model_performance' %}active{% endif %}">Model</a>
+      <a href="{{ url_for('about') }}" class="{% if request.endpoint == 'about' %}active{% endif %}">Project Info</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="banner">
+      <div>
+        <strong>Database:</strong> <code>{{ summary.backend_detail }}</code>
+        &nbsp;|&nbsp;
+        <strong>Capture Mode:</strong>
+        {% if live_status.live_monitor_mode_verified %}
+          Verified Live Monitor
+        {% else %}
+          Safe Offline PCAP / Synthetic Dataset ({{ live_status.message }})
+        {% endif %}
+      </div>
+      <div class="btn-group">
+        <form action="{{ url_for('trigger_demo') }}" method="post">
+          <input type="hidden" name="source_type" value="csv" />
+          <button type="submit" class="btn">Run Safe CSV Demo</button>
+        </form>
+        <form action="{{ url_for('trigger_demo') }}" method="post">
+          <input type="hidden" name="source_type" value="pcap" />
+          <button type="submit" class="btn">Run Safe PCAP Demo</button>
+        </form>
+      </div>
+    </div>
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    Signature-Based WIDS Framework for Multi-Channel MITM Attacks Against Protected Wi-Fi Networks &bull; Academic Demonstration Only
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

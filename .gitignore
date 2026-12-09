@@ -1,0 +1,28 @@
+# Virtual environment & Python cache
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local secrets & database files
+.env
+config.env
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated artifacts (keep directory structure)
+dashboard/static/charts/*.png
+models/*.joblib
+reports/*.json
+data/processed/*.csv
+data/raw/*.pcap
+data/synthetic/*.csv
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/

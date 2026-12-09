@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Model Performance | WIDS{% endblock %}
+
+{% block content %}
+{% if evaluation %}
+  {% if evaluation.is_synthetic %}
+  <div class="disclaimer">
+    <strong>Synthetic Evaluation Notice:</strong> These metrics were measured on a held-out 20% test split of the reproducible synthetic dataset (<code>{{ evaluation.dataset_source }}</code>). They verify leak-free training and model behavior and should not be claimed as real-world Wi-Fi attack accuracy.
+  </div>
+  {% endif %}
+
+  <div class="grid-cards">
+    <div class="card"><div class="stat-label">Accuracy</div><div class="stat-value text-accent">{{ "%.2f%%"|format(evaluation.accuracy * 100) }}</div></div>
+    <div class="card"><div class="stat-label">Precision</div><div class="stat-value text-normal">{{ "%.2f%%"|format(evaluation.precision_score * 100) }}</div></div>
+    <div class="card"><div class="stat-label">Recall</div><div class="stat-value text-warning">{{ "%.2f%%"|format(evaluation.recall_score * 100) }}</div></div>
+    <div class="card"><div class="stat-label">F1-Score</div><div class="stat-value text-accent">{{ "%.2f%%"|format(evaluation.f1_score * 100) }}</div></div>
+    <div class="card"><div class="stat-label">Train / Test Samples</div><div class="stat-value" style="font-size:1.35rem;">{{ evaluation.train_samples }} / {{ evaluation.test_samples }}</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Confusion Matrix</h2>
+      {% if charts_available.confusion_matrix %}
+        <img class="chart-img" src="{{ url_for('static', filename='charts/confusion_matrix.png') }}?v={{ cache_bust }}" alt="Confusion Matrix" />
+      {% else %}
+        <p style="color:var(--muted);">Run demo pipeline to render confusion matrix chart.</p>
+      {% endif %}
+    </div>
+    <div class="card">
+      <h2>Top Feature Importances</h2>
+      {% if charts_available.feature_importance %}
+        <img class="chart-img" src="{{ url_for('static', filename='charts/feature_importance.png') }}?v={{ cache_bust }}" alt="Feature Importances" />
+      {% else %}
+        <p style="color:var(--muted);">Run demo pipeline to render feature importance chart.</p>
+      {% endif %}
+    </div>
+  </div>
+{% else %}
+  <div class="card">
+    <h2>Random Forest Evaluation</h2>
+    <p style="color:var(--muted);">No model evaluation stored yet. Train the model or run the demo pipeline.</p>
+  </div>
+{% endif %}
+{% endblock %}
